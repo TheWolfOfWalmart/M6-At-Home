@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "m6-at-home"
+version = "0.1.0"
+description = "Combines multiple G-code files into a single CNC program with proper tool changes — a workaround for Fusion 360 Free edition limitations"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.6"
+
+[project.scripts]
+m6athome = "M6AtHome:main"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py36"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

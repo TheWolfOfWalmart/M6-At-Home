@@ -371,6 +371,10 @@ def combine(files, output, program, do_restore_rapids=True):
         print(f"  {entry['file']} -> {entry['tool']}")
 
 
-if __name__ == "__main__":
+def main():
     files, output, program, do_rapids = parse_args(sys.argv[1:])
     combine(files, output, program, do_rapids)
+
+
+if __name__ == "__main__":
+    main()
