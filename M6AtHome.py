@@ -51,7 +51,7 @@ def parse_args(argv):
             i += 1
         else:
             print(f"Error: unexpected argument '{argv[i]}'")
-            print(f"Expected format: filename.nc=T1")
+            print("Expected format: filename.nc=T1")
             sys.exit(1)
 
     if not files:
@@ -187,7 +187,6 @@ def restore_rapids(body_lines, high_feed):
         return body_lines
 
     restored = []
-    current_feed_is_rapid = False  # tracks whether the modal feedrate is the rapid substitute
 
     for line in body_lines:
         # Skip comments
@@ -204,27 +203,22 @@ def restore_rapids(body_lines, high_feed):
 
         if has_g0:
             # Already a real rapid, leave it alone
-            current_feed_is_rapid = False
             restored.append(line)
         elif has_g1 and has_high_feed:
             # Explicit G1 at high feed -> convert to G0, remove F value
             line = re.sub(r'\bG1\b', 'G0', line)
             line = re.sub(r'\s*F[\d.]+', '', line)
-            current_feed_is_rapid = True
             restored.append(line)
         elif has_high_feed and not has_g1:
             # Line just sets the high feed (modal G1) -> convert to G0
             line = re.sub(r'\s*F[\d.]+', '', line)
             line = "G0 " + line
-            current_feed_is_rapid = True
             restored.append(line)
         elif has_g1 and not has_high_feed:
             # Explicit G1 at a real cutting feed, leave it
-            current_feed_is_rapid = False
             restored.append(line)
         elif feed_match and not has_high_feed:
             # New feedrate set that isn't the rapid feed
-            current_feed_is_rapid = False
             restored.append(line)
         else:
             # No explicit G code or feedrate - modal behavior
@@ -268,7 +262,7 @@ def combine(files, output, program, do_restore_rapids=True):
 
         with open(filepath, "r") as f:
             lines = f.readlines()
-        lines = [l.rstrip("\n\r") for l in lines]
+        lines = [ln.rstrip("\n\r") for ln in lines]
 
         # Get tool comment and update tool number in it
         comment = extract_tool_comment(lines)
